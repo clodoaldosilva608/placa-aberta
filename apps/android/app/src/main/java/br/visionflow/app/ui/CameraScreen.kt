@@ -59,6 +59,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import br.visionflow.app.core.VoteResult
+import br.visionflow.app.data.HistoryEntry
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import br.visionflow.app.core.VoteStatus
 import br.visionflow.app.provider.DetectedObject
 import br.visionflow.app.provider.MlKitPlateReader
@@ -80,6 +85,9 @@ enum class VisionModule(val title: String, val hint: String) {
 @Composable
 fun CameraScreen(
     lastVote: VoteResult?,
+    recentPlates: List<HistoryEntry> = emptyList(),
+    queuePending: Int = 0,
+    watchAlert: String? = null,
     onReadings: (List<RawReading>, String) -> Unit,
     onDemo: () -> Unit,
 ) {
@@ -145,6 +153,37 @@ fun CameraScreen(
                 )
             }
             Hud(lastVote, module, Modifier.align(Alignment.TopStart))
+            // Contadores como no vídeo: confirmadas, fila de consultas, atenção.
+            Row(
+                Modifier.align(Alignment.TopCenter).padding(top = 52.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                CounterChip("✓ ${recentPlates.size} placas")
+                CounterChip("⏳ $queuePending na fila")
+                if (watchAlert != null) CounterChip("⚠ atenção")
+            }
+            watchAlert?.let { plate ->
+                Text(
+                    "⚠ RESTRIÇÃO / ATENÇÃO\n$plate está na sua lista de atenção",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.Center).padding(16.dp)
+                        .background(Color(0xFFE65100), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                )
+            }
+            // Cartões de placa na parte inferior, como no vídeo.
+            if (recentPlates.isNotEmpty() &&
+                (module == VisionModule.TRANSITO || module == VisionModule.PLACAS)
+            ) {
+                LazyRow(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        .padding(bottom = 64.dp, start = 10.dp, end = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(recentPlates.take(8)) { entry -> PlateCard(entry) }
+                }
+            }
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -153,6 +192,35 @@ fun CameraScreen(
             Text(module.hint, Modifier.weight(1f))
             TextButton(onClick = onDemo) { Text("Demo (SIMULADO)") }
         }
+    }
+}
+
+@Composable
+private fun CounterChip(text: String) {
+    Text(
+        text, color = Color.White, fontSize = 12.sp,
+        modifier = Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+}
+
+@Composable
+private fun PlateCard(entry: HistoryEntry) {
+    val time = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale("pt", "BR"))
+        .format(java.util.Date(entry.confirmedAtMillis))
+    Column(
+        Modifier.background(Color.White.copy(alpha = 0.94f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+    ) {
+        Text(
+            entry.plate, fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.Black,
+        )
+        Text(
+            if (entry.source == "demo-simulado") "SIMULADO · $time"
+            else "CONFIRMADA · ${entry.votes} votos · $time",
+            fontSize = 11.sp, color = Color(0xFF2E7D32),
+        )
     }
 }
 
