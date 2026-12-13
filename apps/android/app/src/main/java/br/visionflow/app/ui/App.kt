@@ -57,6 +57,8 @@ fun VisionFlowApp(vm: AppViewModel = viewModel()) {
     val watchAlert by vm.watchAlert.collectAsState()
     val message by vm.message.collectAsState()
     val lastVote by vm.lastVote.collectAsState()
+    val history by vm.history.collectAsState()
+    val queue by vm.queue.collectAsState()
 
     MaterialTheme {
         Scaffold(
@@ -99,7 +101,7 @@ fun VisionFlowApp(vm: AppViewModel = viewModel()) {
                     Text(it, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp))
                 }
                 when (tab) {
-                    0 -> CameraScreen(lastVote, vm::onReadings, vm::runDemo)
+                    0 -> CameraScreen(lastVote, history, queue.count { it.status == "PENDING" }, watchAlert, vm::onReadings, vm::runDemo)
                     1 -> HistoryScreen(vm)
                     2 -> ListsScreen(vm)
                     else -> SettingsScreen(vm)
