@@ -1,7 +1,7 @@
 # PlacaAberta 🚗
 
-**Leitura de placas e análise de tráfego com câmera comum — open-source,
-local-first e auditável.**
+**Visão computacional com câmera comum — placas, vagas, mesas, filas,
+fluxo e vigilância inteligente. Open-source, local-first e auditável.**
 
 > ⚠️ **Estado atual: Fase 0 (fundação).** Ainda não há aplicativo para
 > instalar. Este repositório contém a arquitetura, a auditoria de licenças,
@@ -9,16 +9,17 @@ local-first e auditável.**
 > quando houver APK e Studio, esta seção dirá como testar, com evidência.
 
 O PlacaAberta transforma um celular Android e uma câmera comum em
-ferramentas de visão computacional veicular para usos legítimos e
-declarados: controle de acesso de condomínio e empresa, estacionamento,
-pátio, frota própria, inventário de veículos, estudo e demonstração técnica.
+ferramentas de visão computacional para usos legítimos e declarados:
+controle de acesso, estacionamento, restaurante, varejo, pátio, frota
+própria, estudo e demonstração técnica. O nome é de trabalho e nasceu do
+módulo de placas; o escopo é a plataforma de módulos abaixo.
 
 ## Dois módulos, um projeto
 
 | Módulo | O que faz | Stack |
 |---|---|---|
 | **Android** | Lê placas brasileiras em tempo real no aparelho (antiga e Mercosul), com votação entre quadros, histórico local, listas próprias com alerta e fila offline | Kotlin, Jetpack Compose, CameraX, ONNX Runtime |
-| **Studio** | Câmera fixa: contagem por zona/linha, permanência e **estimativa** de velocidade em trecho calibrado, com painel web | Python, FastAPI, supervision, RF-DETR, React |
+| **Studio** | Câmera fixa com módulos sobre o mesmo motor: tráfego e velocidade **estimada**, vagas de estacionamento, mesas livres/ocupadas, filas e espera, fluxo/heatmap e vigilância inteligente (área restrita, perímetro, permanência) | Python, FastAPI, supervision, RF-DETR, React |
 
 ## Princípios inegociáveis
 
@@ -60,8 +61,9 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 - [ ] **Fase 1 — Fatia vertical Android:** câmera → detecção → OCR → votação → histórico, com APK de teste no CI
 - [ ] **Fase 2 — Listas, alertas locais, fila offline e exportação**
 - [ ] **Fase 3 — Provedores BYOK + demo rotulado + teto de custo**
-- [ ] **Fase 4 — Studio câmera fixa:** zonas, contagem, velocidade estimada, Docker
-- [ ] **Fase 5 — Benchmark público, acessibilidade, PT/EN, release e divulgação**
+- [ ] **Fase 4 — Studio base:** motor de cena (zonas/linhas), tráfego, velocidade estimada, Docker
+- [ ] **Fase 5 — Módulos de ocupação:** vagas, mesas, filas, fluxo/heatmap e vigilância inteligente
+- [ ] **Fase 6 — Benchmark público, acessibilidade, PT/EN, release e divulgação**
 
 Critérios de aceite de cada fase em [`ROADMAP.md`](ROADMAP.md) e backlog em
 [`docs/backlog.md`](docs/backlog.md).
@@ -70,6 +72,7 @@ Critérios de aceite de cada fase em [`ROADMAP.md`](ROADMAP.md) e backlog em
 
 - [Índice da documentação](docs/README.md)
 - [Relatório da Fase 0](docs/fase-0-relatorio.md)
+- [Módulos de visão computacional](docs/modulos-visao.md)
 - [Auditoria de licenças de modelos e datasets](docs/auditoria-licencas.md)
 - [Privacidade e LGPD](docs/privacidade-lgpd.md)
 - [Modelo de ameaças](docs/ameacas.md)

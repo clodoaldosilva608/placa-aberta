@@ -38,13 +38,26 @@ Interface `VehicleLookupProvider` com implementações `local`, `demo`
 oficial, teste de conexão, teto de custo por sessão/dia, confirmação antes
 de gastar saldo).
 
-## Fase 4 — Studio câmera fixa
+## Fase 4 — Studio base (motor de cena + tráfego)
 
 FastAPI + supervision + RF-DETR (tamanhos Apache-2.0), entrada por arquivo
-ou RTSP do usuário, calibração de zona, contagem, permanência, velocidade
-estimada com margem e aviso de não aferição, painel React, Docker Compose.
+ou RTSP do usuário, editor de cena (zonas poligonais, linhas, calibração
+em metros), contagem por classe/sentido, permanência, velocidade estimada
+com margem e aviso de não aferição, painel React, Docker Compose.
+Mapeamento das primitivas do supervision em
+[`docs/modulos-visao.md`](docs/modulos-visao.md).
 
-## Fase 5 — Benchmark, release e divulgação
+## Fase 5 — Módulos de ocupação e vigilância inteligente
+
+Sobre o mesmo motor e a mesma máquina de estados com histerese temporal:
+vagas de estacionamento (livre/ocupada/incerta, giro e permanência), mesas
+de restaurante (livre/ocupada/recém-liberada), filas (tamanho, espera
+estimada pela taxa de atendimento, alertas), fluxo de pessoas/heatmap e
+vigilância inteligente da câmera do próprio usuário (área restrita,
+perímetro, permanência anormal, aglomeração, saúde da câmera). Sem
+reconhecimento facial e sem identificar pessoas.
+
+## Fase 6 — Benchmark, release e divulgação
 
 Benchmark público reproduzível, acessibilidade, i18n PT/EN, release
 assinada, README com demonstração real e kit de divulgação. iOS é fase
