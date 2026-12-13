@@ -67,6 +67,12 @@ Contrato de leitura em
 - Saídas: contagem por linha/zona, permanência, velocidade **estimada**
   com margem, eventos exportáveis; painel React com vídeo anotado.
 - Aviso permanente de não aferição: não é radar, não gera multa.
+- O Studio é um **motor de cena** reutilizável: os módulos de vagas,
+  mesas, filas, fluxo/heatmap e vigilância inteligente compartilham
+  detector, rastreador, zonas/linhas e máquina de estados com histerese;
+  muda a configuração da cena e as regras. Mapeamento completo, com as
+  primitivas do supervision verificadas, em
+  [modulos-visao.md](modulos-visao.md).
 
 ## Contratos e versionamento
 

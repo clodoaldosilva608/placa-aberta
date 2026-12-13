@@ -27,14 +27,29 @@ aparelho real; CI verde; limitações declaradas no README.
 - [ ] Teto de custo, confirmação prévia e log de consultas/custo
 - [ ] Chave somente no cofre do aparelho, com leitura de volta verificada
 
-## Fase 4 — Studio
+## Fase 4 — Studio base (motor de cena + tráfego)
 
-- [ ] API FastAPI + supervision + RF-DETR core; entrada arquivo/RTSP
-- [ ] Calibração de zona e transformação de perspectiva
-- [ ] Contagem, permanência e velocidade estimada com margem e aviso
+- [ ] API FastAPI + supervision + RF-DETR core; entrada arquivo/RTSP/webcam
+- [ ] Editor de cena: zonas poligonais, linhas e calibração em metros,
+      configuração versionada e exportável
+- [ ] Contagem por classe/sentido, permanência e velocidade estimada com
+      margem e aviso de não aferição
+- [ ] Eventos/métricas em SQLite local, exportação CSV/JSON, webhook/MQTT
 - [ ] Painel React, Docker Compose e vídeo de demonstração reproduzível
 
-## Fase 5 — Benchmark, release, divulgação
+## Fase 5 — Módulos de ocupação e vigilância inteligente
+
+- [ ] Máquina de estados de ocupação com histerese (livre/ocupada/incerta)
+- [ ] Vagas: mapa de vagas, giro, permanência acima do limite, placa opcional
+- [ ] Mesas: livre/ocupada/recém-liberada, giro e tempo médio de ocupação
+- [ ] Filas: tamanho, espera estimada pela taxa de atendimento, abandono,
+      alertas por limiar e relatório por hora
+- [ ] Fluxo de pessoas, densidade por área e heatmap de circulação
+- [ ] Vigilância inteligente: área restrita, perímetro, permanência
+      anormal, aglomeração e saúde da câmera; sem reconhecimento facial
+- [ ] Benchmark por módulo com cena real declarada e limitações
+
+## Fase 6 — Benchmark, release, divulgação
 
 - [ ] Benchmark público com conjunto licenciado e scripts reproduzíveis
 - [ ] Acessibilidade, i18n PT/EN, release Android assinada

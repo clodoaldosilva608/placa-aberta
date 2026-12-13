@@ -12,6 +12,7 @@ REQUIRED = [
     "README.md", "README.en.md", "LICENSE", "NOTICE", "ROADMAP.md",
     "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md",
     "docs/README.md", "docs/fase-0-relatorio.md", "docs/arquitetura.md",
+    "docs/modulos-visao.md",
     "docs/auditoria-licencas.md", "docs/privacidade-lgpd.md",
     "docs/ameacas.md", "docs/backlog.md", "docs/benchmark.md",
     "docs/adr/README.md", "models/REGISTRY.md", "datasets/README.md",
