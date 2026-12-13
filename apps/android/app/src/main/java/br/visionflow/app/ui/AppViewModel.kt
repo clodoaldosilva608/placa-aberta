@@ -134,13 +134,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun testConnection() {
         viewModelScope.launch {
             message.value = try {
+                val profile = br.visionflow.app.provider.ProviderDetect.byId(settings.providerId)
                 "Teste de conexão: " + LookupClient.testConnection(
-                    settings.providerBaseUrl, settings.providerApiKey
+                    profile, settings.providerBaseUrl, settings.providerApiKey
                 )
             } catch (e: Exception) {
                 "Teste de conexão falhou: ${e.message}"
             }
         }
+    }
+
+    /**
+     * Colou a chave: reconhece o provedor pelo formato, configura URL base,
+     * modelo e autenticação, salva no cofre (com leitura de volta) e já
+     * testa a conexão. Retorna o perfil reconhecido, ou null se o formato
+     * é desconhecido (modo personalizado continua disponível).
+     */
+    fun autoConfigureFromKey(rawKey: String): br.visionflow.app.provider.ProviderProfile? {
+        val key = rawKey.trim()
+        val profile = br.visionflow.app.provider.ProviderDetect.detect(key) ?: return null
+        settings.providerId = profile.id
+        settings.providerBaseUrl = profile.baseUrl
+        settings.providerModel = profile.defaultModel
+        settings.providerApiKey = key
+        if (settings.providerApiKey != key) {
+            message.value = "Não consegui guardar a chave no cofre do aparelho."
+            return profile
+        }
+        message.value = "Chave reconhecida: ${profile.displayName} (${profile.keyFormatLabel}). " +
+            "Configurado automaticamente; testando conexão…"
+        testConnection()
+        return profile
     }
 
     fun exportCsv(): String = buildString {

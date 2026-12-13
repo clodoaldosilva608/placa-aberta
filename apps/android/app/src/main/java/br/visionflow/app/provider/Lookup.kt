@@ -25,28 +25,47 @@ import kotlinx.coroutines.withContext
  */
 object LookupClient {
 
-    suspend fun testConnection(baseUrl: String, apiKey: String): String =
+    /** Testa a conexão do provedor reconhecido, com a autenticação certa. */
+    suspend fun testConnection(profile: ProviderProfile, baseUrl: String, apiKey: String): String =
         withContext(Dispatchers.IO) {
-            val code = get(baseUrl.trimEnd('/') + "/", apiKey).first
-            "HTTP $code"
+            val url = baseUrl.trimEnd('/') + profile.testPath
+            val (code, body) = get(url, apiKey, profile.auth)
+            when {
+                code in 200..299 -> "HTTP $code · ${profile.displayName} respondeu"
+                code == 401 || code == 403 -> "HTTP $code · chave recusada pelo ${profile.displayName}"
+                else -> "HTTP $code · ${body.take(160)}"
+            }
         }
+
+    suspend fun testConnection(baseUrl: String, apiKey: String): String =
+        testConnection(ProviderDetect.CUSTOM, baseUrl, apiKey)
 
     suspend fun lookup(baseUrl: String, apiKey: String, plate: String): String =
         withContext(Dispatchers.IO) {
             val encoded = URLEncoder.encode(plate, "UTF-8")
             val (code, body) = get(
-                baseUrl.trimEnd('/') + "/lookup?plate=" + encoded, apiKey
+                baseUrl.trimEnd('/') + "/lookup?plate=" + encoded, apiKey, AuthKind.BEARER
             )
             if (code !in 200..299) error("HTTP $code")
             body.take(500)
         }
 
-    private fun get(url: String, apiKey: String): Pair<Int, String> {
+    private fun get(url: String, apiKey: String, auth: AuthKind): Pair<Int, String> {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 10_000
         conn.readTimeout = 15_000
         conn.requestMethod = "GET"
-        if (apiKey.isNotBlank()) conn.setRequestProperty("Authorization", "Bearer $apiKey")
+        if (apiKey.isNotBlank()) {
+            when (auth) {
+                // Gemini (chave AQ. ou AIza): header próprio, SEM Bearer.
+                AuthKind.GEMINI_HEADER -> conn.setRequestProperty("x-goog-api-key", apiKey)
+                AuthKind.ANTHROPIC_HEADER -> {
+                    conn.setRequestProperty("x-api-key", apiKey)
+                    conn.setRequestProperty("anthropic-version", "2023-06-01")
+                }
+                AuthKind.BEARER -> conn.setRequestProperty("Authorization", "Bearer $apiKey")
+            }
+        }
         return try {
             val code = conn.responseCode
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream

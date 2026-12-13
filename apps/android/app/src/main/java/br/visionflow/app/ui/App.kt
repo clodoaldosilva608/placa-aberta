@@ -267,10 +267,42 @@ private fun SettingsScreen(vm: AppViewModel) {
         item {
             Text("Provedor de consulta (BYOK)", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Você contrata o provedor e cola a sua chave; ela fica no cofre " +
-                    "do aparelho (Keystore). Contrato: GET {URL base}/lookup?plate=ABC1D23 " +
-                    "com Authorization: Bearer. Sem chave embutida, sem scraping."
+                "Cole a sua chave de API: o app reconhece o provedor pelo formato " +
+                    "(Gemini AQ./AIza, OpenAI sk-, Claude sk-ant-, OpenRouter sk-or-, " +
+                    "Groq gsk_), configura URL, modelo e autenticação sozinho, salva " +
+                    "no cofre do aparelho e já testa a conexão. Sem chave embutida, " +
+                    "sem scraping."
             )
+            var pastedKey by remember { mutableStateOf("") }
+            var recognized by remember {
+                mutableStateOf(
+                    br.visionflow.app.provider.ProviderDetect
+                        .byId(vm.settings.providerId)
+                        .takeIf { vm.settings.providerApiKey.isNotBlank() }
+                )
+            }
+            OutlinedTextField(
+                value = pastedKey,
+                onValueChange = { value ->
+                    pastedKey = value
+                    val profile = vm.autoConfigureFromKey(value)
+                    if (profile != null) {
+                        recognized = profile
+                        baseUrl = profile.baseUrl
+                        apiKey = value.trim()
+                    }
+                },
+                label = { Text("Cole sua chave de API") },
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            )
+            recognized?.let { profile ->
+                Text(
+                    "✓ ${profile.displayName} · modelo ${vm.settings.providerModel} · " +
+                        "chave guardada no cofre",
+                    Modifier.padding(top = 4.dp),
+                )
+            }
             OutlinedTextField(
                 value = baseUrl, onValueChange = { baseUrl = it },
                 label = { Text("URL base do provedor") },
