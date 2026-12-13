@@ -1,0 +1,4 @@
+# Adaptador opcional de detecção (import preguiçoso em app/detectors.py).
+# Pesos só com registro em models/REGISTRY.md. Não é exigido pela API/testes.
+supervision>=0.32.0
+rfdetr>=1.0.0

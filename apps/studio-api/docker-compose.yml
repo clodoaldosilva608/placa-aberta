@@ -1,0 +1,11 @@
+services:
+  studio:
+    build:
+      context: ..
+      dockerfile: studio-api/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - studio-data:/data
+volumes:
+  studio-data:
