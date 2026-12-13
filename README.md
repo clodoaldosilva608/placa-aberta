@@ -1,18 +1,18 @@
-# PlacaAberta 🚗
+# VisionFlow 👁️
 
 **Visão computacional com câmera comum — placas, vagas, mesas, filas,
 fluxo e vigilância inteligente. Open-source, local-first e auditável.**
 
-> ⚠️ **Estado atual: Fase 0 (fundação).** Ainda não há aplicativo para
-> instalar. Este repositório contém a arquitetura, a auditoria de licenças,
-> os contratos e o plano verificável. Nada aqui é funcionalidade pronta —
-> quando houver APK e Studio, esta seção dirá como testar, com evidência.
+> ⚠️ **Estado atual: Fase 1 em andamento.** Ainda não há aplicativo para
+> instalar. Já existe código real e testado do núcleo de placas
+> (`packages/plate-core`) e o gerador de placas sintéticas do spike do
+> detector; o aplicativo Android e o Studio vêm nas fatias seguintes.
+> Quando houver APK, esta seção dirá como testar, com evidência.
 
-O PlacaAberta transforma um celular Android e uma câmera comum em
+O VisionFlow transforma um celular Android e uma câmera comum em
 ferramentas de visão computacional para usos legítimos e declarados:
 controle de acesso, estacionamento, restaurante, varejo, pátio, frota
-própria, estudo e demonstração técnica. O nome é de trabalho e nasceu do
-módulo de placas; o escopo é a plataforma de módulos abaixo.
+própria, estudo e demonstração técnica.
 
 ## Dois módulos, um projeto
 
@@ -58,7 +58,7 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 ## Fases
 
 - [x] **Fase 0 — Fundação e auditoria** (este estado)
-- [ ] **Fase 1 — Fatia vertical Android:** câmera → detecção → OCR → votação → histórico, com APK de teste no CI
+- [ ] **Fase 1 — Fatia vertical Android** *(em andamento: `plate-core` testado e spike do detector iniciados)*: câmera → detecção → OCR → votação → histórico, com APK de teste no CI
 - [ ] **Fase 2 — Listas, alertas locais, fila offline e exportação**
 - [ ] **Fase 3 — Provedores BYOK + demo rotulado + teto de custo**
 - [ ] **Fase 4 — Studio base:** motor de cena (zonas/linhas), tráfego, velocidade estimada, Docker

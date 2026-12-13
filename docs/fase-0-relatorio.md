@@ -34,7 +34,7 @@ Data: 2026-12-13 · Escopo aprovado pelo mantenedor: **completo**
 3. **Não há consulta de restrições gratuita e oficial por API.** Provedores
    comerciais cobram por consulta; por isso a consulta é módulo opcional
    BYOK com teto de custo, e o valor do projeto está na leitura local.
-4. **Nome é de trabalho.** "PlacaAberta" não passou por busca de marca no
+4. **Nome é de trabalho.** "VisionFlow" não passou por busca de marca no
    INPI (classes prováveis 9 e 42) nem por análise de similaridade. Antes
    de divulgação ampla, busca registrada e ADR de nome definitivo.
 

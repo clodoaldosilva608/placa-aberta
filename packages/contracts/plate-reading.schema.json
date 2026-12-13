@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/clodoaldosilva608/placa-aberta/packages/contracts/plate-reading.schema.json",
+  "$id": "https://github.com/clodoaldosilva608/visionflow/packages/contracts/plate-reading.schema.json",
   "title": "PlateReading",
   "description": "Leitura de placa produzida pelo pipeline local. Somente leituras com status confirmed podem gerar consulta externa ou alerta.",
   "type": "object",

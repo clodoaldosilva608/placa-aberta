@@ -7,3 +7,4 @@
 | [0003](0003-consulta-byok.md) | Consulta externa somente BYOK com teto de custo | aceita |
 | [0004](0004-licencas-permissivas.md) | Somente licenças permissivas no núcleo distribuído | aceita |
 | [0005](0005-velocidade-estimativa.md) | Velocidade é estimativa, nunca autuação | aceita |
+| [0006](0006-nome-visionflow.md) | Nome do projeto: VisionFlow | aceita |

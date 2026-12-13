@@ -6,6 +6,9 @@ primeira release executável.
 ## [Não lançado]
 
 ### Adicionado
+- Fase 1 iniciada: projeto renomeado para **VisionFlow** (ADR 0006),
+  `packages/plate-core` implementado com testes e CI próprios, gerador de
+  placas sintéticas e plano do spike do detector.
 - Escopo ampliado após verificação do `roboflow/supervision`: módulos de
   vagas, mesas, filas, fluxo/heatmap e vigilância inteligente mapeados em
   `docs/modulos-visao.md`; roadmap reorganizado em 6 fases.

@@ -1,4 +1,4 @@
-# Documentação do PlacaAberta
+# Documentação do VisionFlow
 
 - [Relatório da Fase 0](fase-0-relatorio.md) — o que foi decidido, o que
   ficou pendente e quais são os portões da Fase 1.
@@ -11,5 +11,6 @@
 - [Privacidade e LGPD](privacidade-lgpd.md)
 - [Modelo de ameaças](ameacas.md)
 - [Backlog e critérios de aceite](backlog.md)
+- [Spike do detector de placa](spike-detector.md) — portão da Fase 1.
 - [Plano de benchmark](benchmark.md)
 - [ADRs](adr/README.md) — decisões de arquitetura registradas.
