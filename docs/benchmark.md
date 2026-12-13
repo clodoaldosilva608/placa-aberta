@@ -1,7 +1,7 @@
 # Plano de benchmark
 
 Sem número medido, sem alegação. Este plano define como as métricas do
-PlacaAberta serão produzidas e publicadas.
+VisionFlow serão produzidas e publicadas.
 
 ## Conjuntos de teste
 

@@ -1,0 +1,26 @@
+name: plate-core
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/plate-core/**"
+      - ".github/workflows/plate-core.yml"
+  pull_request:
+    paths:
+      - "packages/plate-core/**"
+      - ".github/workflows/plate-core.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  plate-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes do plate-core (sem dependências externas)
+        run: python3 -m unittest discover -s packages/plate-core/tests -v

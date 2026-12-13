@@ -8,5 +8,5 @@ da comunidade sob Apache-2.0.
   (issue + ADR) antes da implementação.
 - Merge exige CI verde e revisão da manutenção; evidência acompanha
   funcionalidade de câmera/modelo.
-- O nome "PlacaAberta" é nome de trabalho até a busca de marca no INPI e a
+- O nome "VisionFlow" é nome de trabalho até a busca de marca no INPI e a
   decisão registrada em ADR.

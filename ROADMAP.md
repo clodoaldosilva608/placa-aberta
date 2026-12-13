@@ -13,10 +13,18 @@ declaradas. Funcionalidade simulada nunca é apresentada como real.
 - [x] Backlog, critérios de aceite e plano de benchmark
 - [x] Repositório público, CI de documentação, proteções e arquivos de comunidade
 
-## Fase 1 — Fatia vertical Android
+## Fase 1 — Fatia vertical Android 🚧 em andamento
 
 Câmera → detecção de veículo/placa → OCR → votação temporal → histórico
 local. APK de teste gerado no CI e testado em aparelho real.
+
+- [x] `plate-core`: formatos, correção por posição e votação temporal,
+      com testes unitários e CI próprios
+- [x] Gerador de placas sintéticas e plano do spike do detector
+      ([`docs/spike-detector.md`](docs/spike-detector.md))
+- [ ] Treinar/validar detector de placa (RF-DETR core, dados próprios)
+- [ ] OCR do recorte comparado e medido
+- [ ] App Android: CameraX, HUD com FPS real, histórico local, APK no CI
 
 Aceite: leitura confirmada só com votação; HUD com FPS real; histórico
 persiste e pode ser apagado; benchmark inicial publicado com método e

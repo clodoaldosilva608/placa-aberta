@@ -6,7 +6,7 @@ Monorepo com três aplicações e pacotes compartilhados. O Android é a fatia
 principal; o Studio é independente e pode rodar sozinho via Docker.
 
 ```
-placa-aberta/
+visionflow/
 ├── apps/
 │   ├── android/        # Kotlin + Compose + CameraX
 │   ├── studio-web/     # React + TypeScript

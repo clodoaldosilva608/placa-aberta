@@ -1,7 +1,7 @@
 # Privacidade e LGPD
 
 Placa de veículo combinada com hora e local pode identificar uma pessoa e
-revelar sua rotina. O PlacaAberta trata isso como dado pessoal desde o
+revelar sua rotina. O VisionFlow trata isso como dado pessoal desde o
 desenho, não como ajuste posterior.
 
 ## Princípios
