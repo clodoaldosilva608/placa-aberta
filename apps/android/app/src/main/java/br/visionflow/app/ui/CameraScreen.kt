@@ -5,8 +5,10 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageFormat
+import android.graphics.Matrix
 import android.graphics.Rect
 import android.graphics.YuvImage
+import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -15,20 +17,24 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -39,24 +45,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import br.visionflow.app.core.VoteResult
 import br.visionflow.app.core.VoteStatus
+import br.visionflow.app.provider.DetectedObject
 import br.visionflow.app.provider.MlKitPlateReader
+import br.visionflow.app.provider.ObjectDetector
 import br.visionflow.app.provider.RawReading
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 
-/**
- * Câmera com preview + ImageAnalysis (descarta quadro atrasado) e HUD com
- * FPS real medido. O detector de veículo/placa ainda é spike: o OCR lê o
- * quadro inteiro e candidatos a placa alimentam a votação — declarado na UI.
- */
+/** Módulos do VisionFlow no aparelho; todos leem a câmera continuamente. */
+enum class VisionModule(val title: String, val hint: String) {
+    PLACAS("Placas", "Enquadre a placa na moldura. Só placa confirmada pela votação entra no histórico."),
+    TRANSITO("Trânsito (para-brisa)", "Modo para-brisa: veículos, pessoas, semáforos e placas lidos continuamente, tela sempre acesa."),
+    VAGAS("Vagas", "Aponte para as vagas: carros detectados indicam ocupação do quadro."),
+    MESAS("Mesas", "Mesas/cadeiras e pessoas no quadro indicam ocupação do ambiente."),
+    FILAS("Filas", "Pessoas no quadro = tamanho atual da fila observada."),
+    VIGILANCIA("Vigilância", "Pessoa ou veículo no quadro gera estado de atenção imediato."),
+}
+
 @Composable
 fun CameraScreen(
     lastVote: VoteResult?,
@@ -64,6 +84,7 @@ fun CameraScreen(
     onDemo: () -> Unit,
 ) {
     val context = LocalContext.current
+    var module by remember { mutableStateOf(VisionModule.TRANSITO) }
     var hasPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -73,82 +94,106 @@ fun CameraScreen(
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted -> hasPermission = granted }
-
     LaunchedEffect(Unit) {
         if (!hasPermission) launcher.launch(Manifest.permission.CAMERA)
     }
+    // Modo para-brisa: tela não apaga enquanto dirige/observa.
+    val activity = context as? android.app.Activity
+    DisposableEffect(module) {
+        if (module == VisionModule.TRANSITO) {
+            activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            VisionModule.entries.forEach { m ->
+                FilterChip(
+                    selected = module == m,
+                    onClick = { module = m },
+                    label = { Text(m.title) },
+                )
+            }
+        }
         Box(Modifier.weight(1f).fillMaxSize()) {
             if (hasPermission) {
-                CameraPreview(onReadings)
+                CameraPreview(module, onReadings)
             } else {
                 Column(
                     Modifier.align(Alignment.Center).padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text("Permissão de câmera necessária para ler placas no aparelho.")
+                    Text("Permissão de câmera necessária para ler no aparelho.")
                     Button(onClick = { launcher.launch(Manifest.permission.CAMERA) }) {
                         Text("Permitir câmera")
                     }
                 }
             }
-            // Moldura de enquadramento da placa (guia visual do modo real).
-            Box(
-                Modifier
-                    .align(Alignment.Center)
-                    .fillMaxWidth(0.82f)
-                    .height(110.dp)
-                    .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(12.dp))
-            )
-            Hud(lastVote, Modifier.align(Alignment.TopStart))
+            if (module == VisionModule.PLACAS) {
+                Box(
+                    Modifier.align(Alignment.Center).fillMaxWidth(0.82f).height(110.dp)
+                        .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(12.dp))
+                )
+            }
+            Hud(lastVote, module, Modifier.align(Alignment.TopStart))
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                "Enquadre a placa na moldura. Só placa confirmada pela " +
-                    "votação entra no histórico.",
-                Modifier.weight(1f),
-            )
+            Text(module.hint, Modifier.weight(1f))
             TextButton(onClick = onDemo) { Text("Demo (SIMULADO)") }
         }
     }
 }
 
 @Composable
-private fun Hud(lastVote: VoteResult?, modifier: Modifier = Modifier) {
+private fun Hud(lastVote: VoteResult?, module: VisionModule, modifier: Modifier = Modifier) {
+    if (module != VisionModule.PLACAS && module != VisionModule.TRANSITO) return
     val text = when {
-        lastVote == null -> "Aguardando leitura…"
+        lastVote == null -> "Aguardando placa…"
         lastVote.status == VoteStatus.CONFIRMED ->
-            "CONFIRMADA ${lastVote.plate} (${lastVote.votes} votos)"
-        else -> "Lendo… ${lastVote.votes} voto(s), confiança média " +
-            "%.2f".format(lastVote.meanConfidence)
+            "PLACA ${lastVote.plate} (${lastVote.votes} votos)"
+        else -> "Lendo placa… ${lastVote.votes} voto(s)"
     }
     Text(
         text = text,
         color = Color.White,
         maxLines = 2,
-        modifier = modifier
-            .padding(12.dp)
-            .fillMaxWidth(0.68f)
+        modifier = modifier.padding(12.dp).fillMaxWidth(0.62f)
             .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp, vertical = 6.dp),
     )
 }
 
 @Composable
-private fun CameraPreview(onReadings: (List<RawReading>, String) -> Unit) {
+private fun CameraPreview(
+    module: VisionModule,
+    onReadings: (List<RawReading>, String) -> Unit,
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var fps by remember { mutableDoubleStateOf(0.0) }
+    var objects by remember { mutableStateOf<List<DetectedObject>>(emptyList()) }
     val reader = remember { MlKitPlateReader() }
+    val detector = remember { ObjectDetector(context) }
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
+    val moduleRef = remember { mutableStateOf(module) }
+    moduleRef.value = module
 
     DisposableEffect(Unit) {
         onDispose {
             reader.close()
+            detector.close()
             analysisExecutor.shutdown()
         }
     }
@@ -166,6 +211,7 @@ private fun CameraPreview(onReadings: (List<RawReading>, String) -> Unit) {
                     }
                     var frameCount = 0
                     var windowStart = System.nanoTime()
+                    var lastDetectAt = 0L
                     var lastOcrAt = 0L
                     val analysis = ImageAnalysis.Builder()
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -179,13 +225,24 @@ private fun CameraPreview(onReadings: (List<RawReading>, String) -> Unit) {
                                 frameCount = 0
                                 windowStart = now
                             }
-                            // OCR no máximo ~1,4x/s para não saturar o aparelho.
-                            if (now - lastOcrAt > 700_000_000L) {
+                            val m = moduleRef.value
+                            // Detecção de objetos contínua (~5x/s) em todos os módulos.
+                            if (now - lastDetectAt > 200_000_000L) {
+                                lastDetectAt = now
+                                val bmp = image.toBitmapCompat()?.rotated(
+                                    image.imageInfo.rotationDegrees
+                                )
+                                if (bmp != null) objects = detector.detect(bmp)
+                            }
+                            // OCR de placa nos módulos Placas e Trânsito (~1,4x/s).
+                            if ((m == VisionModule.PLACAS || m == VisionModule.TRANSITO) &&
+                                now - lastOcrAt > 700_000_000L
+                            ) {
                                 lastOcrAt = now
-                                val bitmap = image.toBitmapCompat()
-                                if (bitmap != null) {
+                                val bmp = image.toBitmapCompat()
+                                if (bmp != null) {
                                     val readings = reader.read(
-                                        bitmap, image.imageInfo.rotationDegrees
+                                        bmp, image.imageInfo.rotationDegrees
                                     )
                                     if (readings.isNotEmpty()) {
                                         onReadings(readings, "camera")
@@ -193,7 +250,7 @@ private fun CameraPreview(onReadings: (List<RawReading>, String) -> Unit) {
                                 }
                             }
                         } catch (_: Exception) {
-                            // Quadro ruim não derruba a câmera; próximo quadro tenta de novo.
+                            // Quadro ruim não derruba a câmera.
                         } finally {
                             image.close()
                         }
@@ -209,16 +266,83 @@ private fun CameraPreview(onReadings: (List<RawReading>, String) -> Unit) {
                 previewView
             },
         )
+        ObjectOverlay(objects, module)
         Text(
             text = "%.0f FPS".format(fps),
             color = Color.White,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(12.dp)
+            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)
                 .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
                 .padding(horizontal = 10.dp, vertical = 6.dp),
         )
+        CountersBar(objects, module, Modifier.align(Alignment.BottomCenter))
     }
+}
+
+@Composable
+private fun ObjectOverlay(objects: List<DetectedObject>, module: VisionModule) {
+    val measurer = rememberTextMeasurer()
+    Canvas(Modifier.fillMaxSize()) {
+        for (o in objects) {
+            val color = when {
+                o.label == "person" -> Color(0xFF00E676)
+                o.label in ObjectDetector.VEHICLES -> Color(0xFF40C4FF)
+                o.label == "traffic light" || o.label == "stop sign" -> Color(0xFFFFD740)
+                else -> Color.White
+            }
+            val left = o.left * size.width
+            val top = o.top * size.height
+            val w = (o.right - o.left) * size.width
+            val h = (o.bottom - o.top) * size.height
+            drawRect(color, Offset(left, top), Size(w, h), style = Stroke(3f))
+            val label = "${o.labelPt} ${(o.score * 100).toInt()}%"
+            val layout = measurer.measure(label, TextStyle(color = color, fontSize = 13.sp))
+            drawRect(
+                Color.Black.copy(alpha = 0.55f),
+                Offset(left, (top - layout.size.height - 4).coerceAtLeast(0f)),
+                Size(layout.size.width + 8f, layout.size.height + 4f),
+            )
+            drawText(layout, topLeft = Offset(left + 4, (top - layout.size.height - 2).coerceAtLeast(0f)))
+        }
+    }
+}
+
+@Composable
+private fun CountersBar(
+    objects: List<DetectedObject>,
+    module: VisionModule,
+    modifier: Modifier = Modifier,
+) {
+    val people = objects.count { it.label == "person" }
+    val vehicles = objects.count { it.label in ObjectDetector.VEHICLES }
+    val text = when (module) {
+        VisionModule.TRANSITO ->
+            "🚗 $vehicles veículos · 🚶 $people pessoas" +
+                objects.filter { it.label == "traffic light" || it.label == "stop sign" }
+                    .takeIf { it.isNotEmpty() }
+                    ?.joinToString(" · ", prefix = " · ") { it.labelPt }.orEmpty()
+        VisionModule.VAGAS -> "Vagas no quadro com veículo: $vehicles"
+        VisionModule.MESAS ->
+            "Mesas: ${objects.count { it.label == "dining table" }} · " +
+                "cadeiras: ${objects.count { it.label == "chair" }} · pessoas: $people"
+        VisionModule.FILAS -> "Pessoas na fila observada: $people"
+        VisionModule.VIGILANCIA ->
+            if (people + vehicles > 0) "⚠ ATENÇÃO: $people pessoa(s), $vehicles veículo(s) no quadro"
+            else "Sem pessoa/veículo no quadro"
+        VisionModule.PLACAS -> "Objetos no quadro: ${objects.size}"
+    }
+    Text(
+        text = text,
+        color = Color.White,
+        modifier = modifier.padding(12.dp)
+            .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
+}
+
+private fun Bitmap.rotated(degrees: Int): Bitmap {
+    if (degrees == 0) return this
+    val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
+    return Bitmap.createBitmap(this, 0, 0, width, height, matrix, true)
 }
 
 /** YUV_420_888 -> Bitmap via NV21/JPEG, sem depender de extensões novas. */
