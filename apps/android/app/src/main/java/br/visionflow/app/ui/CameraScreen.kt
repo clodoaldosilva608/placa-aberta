@@ -253,7 +253,15 @@ private fun CameraPreview(
     var fps by remember { mutableDoubleStateOf(0.0) }
     var objects by remember { mutableStateOf<List<DetectedObject>>(emptyList()) }
     val reader = remember { MlKitPlateReader() }
-    val detector = remember { ObjectDetector(context) }
+    var detectorError by remember { mutableStateOf<String?>(null) }
+    val detector = remember {
+        try {
+            ObjectDetector(context)
+        } catch (e: Throwable) {
+            detectorError = "Detector indisponível: ${e.message}"
+            null
+        }
+    }
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
     val moduleRef = remember { mutableStateOf(module) }
     moduleRef.value = module
@@ -261,7 +269,7 @@ private fun CameraPreview(
     DisposableEffect(Unit) {
         onDispose {
             reader.close()
-            detector.close()
+            detector?.close()
             analysisExecutor.shutdown()
         }
     }
@@ -297,10 +305,12 @@ private fun CameraPreview(
                             // Detecção de objetos contínua (~5x/s) em todos os módulos.
                             if (now - lastDetectAt > 200_000_000L) {
                                 lastDetectAt = now
-                                val bmp = image.toBitmapCompat()?.rotated(
+                                val bmp = image.toBitmapCompat()?.downscaled(1280)?.rotated(
                                     image.imageInfo.rotationDegrees
                                 )
-                                if (bmp != null) objects = detector.detect(bmp)
+                                if (bmp != null && detector != null) {
+                                    objects = detector.detect(bmp)
+                                }
                             }
                             // OCR de placa nos módulos Placas e Trânsito (~1,4x/s).
                             if ((m == VisionModule.PLACAS || m == VisionModule.TRANSITO) &&
@@ -317,7 +327,8 @@ private fun CameraPreview(
                                     }
                                 }
                             }
-                        } catch (_: Exception) {
+                        } catch (e: Throwable) {
+                            if (detectorError == null) detectorError = e.message
                             // Quadro ruim não derruba a câmera.
                         } finally {
                             image.close()
@@ -335,6 +346,15 @@ private fun CameraPreview(
             },
         )
         ObjectOverlay(objects, module)
+        detectorError?.let { err ->
+            Text(
+                "⚠ $err",
+                color = Color.White,
+                modifier = Modifier.align(Alignment.Center).padding(16.dp)
+                    .background(Color(0xFFB3261E), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+            )
+        }
         Text(
             text = "%.0f FPS".format(fps),
             color = Color.White,
@@ -404,6 +424,15 @@ private fun CountersBar(
         modifier = modifier.padding(12.dp)
             .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
             .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
+}
+
+private fun Bitmap.downscaled(maxSide: Int): Bitmap {
+    val longest = maxOf(width, height)
+    if (longest <= maxSide) return this
+    val ratio = maxSide.toFloat() / longest
+    return Bitmap.createScaledBitmap(
+        this, (width * ratio).toInt(), (height * ratio).toInt(), true
     )
 }
 
