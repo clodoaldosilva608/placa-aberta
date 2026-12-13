@@ -6,7 +6,7 @@ dos pesos auditadas separadamente.
 
 | Modelo | Tarefa | Origem | Dataset de treino | Licença (código / pesos) | Hash SHA-256 | Métricas |
 |---|---|---|---|---|---|---|
-| _nenhum ainda_ | — | — | — | — | — | — |
+| SSD MobileNet v1 quantizado (COCO) | detecção de objetos no Android (veículos, pessoas, semáforo, pare, mesas/cadeiras) | TensorFlow (storage.googleapis.com/download.tensorflow.org) | COCO | Apache-2.0 / Apache-2.0 | `e4b118e5e4531945de2e659742c7c590f7536f8d0ed26d135abcfe83b4779d13` | modelo oficial pré-treinado; validação em campo pendente |
 
 Candidatos auditados em [`docs/auditoria-licencas.md`](../docs/auditoria-licencas.md):
 RF-DETR core (Apache-2.0) para o Studio; PaddleOCR/PP-OCR (Apache-2.0) como
