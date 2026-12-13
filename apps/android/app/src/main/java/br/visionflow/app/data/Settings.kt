@@ -30,6 +30,14 @@ class Settings(context: Context) {
         get() = prefs.getString(KEY_BASE_URL, "") ?: ""
         set(value) = prefs.edit().putString(KEY_BASE_URL, value.trim()).apply()
 
+    var providerId: String
+        get() = prefs.getString(KEY_PROVIDER_ID, "custom") ?: "custom"
+        set(value) = prefs.edit().putString(KEY_PROVIDER_ID, value).apply()
+
+    var providerModel: String
+        get() = prefs.getString(KEY_MODEL, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_MODEL, value.trim()).apply()
+
     var providerApiKey: String
         get() = prefs.getString(KEY_API_KEY, "") ?: ""
         set(value) = prefs.edit().putString(KEY_API_KEY, value.trim()).apply()
@@ -63,6 +71,8 @@ class Settings(context: Context) {
 
     private companion object {
         const val KEY_BASE_URL = "provider_base_url"
+        const val KEY_PROVIDER_ID = "provider_id"
+        const val KEY_MODEL = "provider_model"
         const val KEY_API_KEY = "provider_api_key"
         const val KEY_DAILY_CAP = "daily_lookup_cap"
         const val KEY_COST_CENTS = "estimated_cost_cents"
