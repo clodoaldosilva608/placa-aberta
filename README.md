@@ -3,11 +3,14 @@
 **Visão computacional com câmera comum — placas, vagas, mesas, filas,
 fluxo e vigilância inteligente. Open-source, local-first e auditável.**
 
-> ⚠️ **Estado atual: Fase 1 em andamento.** Ainda não há aplicativo para
-> instalar. Já existe código real e testado do núcleo de placas
-> (`packages/plate-core`) e o gerador de placas sintéticas do spike do
-> detector; o aplicativo Android e o Studio vêm nas fatias seguintes.
-> Quando houver APK, esta seção dirá como testar, com evidência.
+> ⚠️ **Estado atual: primeira versão executável para teste.** App Android
+> (câmera, OCR, votação, histórico, listas, fila offline, BYOK) com APK
+> debug gerado no CI e Studio (motor de cena + módulos de vagas, mesas,
+> filas, fluxo, vigilância e tráfego) com painel web e Docker. Limitações
+> declaradas: detector de veículo/placa ainda é spike (OCR lê o quadro
+> inteiro), detector real do Studio aguarda peso registrado e câmera do
+> usuário, e o design final vem do Google Stitch. Nada simulado é
+> apresentado como real — demo é rotulado `SIMULADO`.
 
 O VisionFlow transforma um celular Android e uma câmera comum em
 ferramentas de visão computacional para usos legítimos e declarados:
@@ -58,11 +61,11 @@ Detalhes em [`docs/arquitetura.md`](docs/arquitetura.md).
 ## Fases
 
 - [x] **Fase 0 — Fundação e auditoria** (este estado)
-- [ ] **Fase 1 — Fatia vertical Android** *(em andamento: `plate-core` testado e spike do detector iniciados)*: câmera → detecção → OCR → votação → histórico, com APK de teste no CI
-- [ ] **Fase 2 — Listas, alertas locais, fila offline e exportação**
-- [ ] **Fase 3 — Provedores BYOK + demo rotulado + teto de custo**
-- [ ] **Fase 4 — Studio base:** motor de cena (zonas/linhas), tráfego, velocidade estimada, Docker
-- [ ] **Fase 5 — Módulos de ocupação:** vagas, mesas, filas, fluxo/heatmap e vigilância inteligente
+- [x] **Fase 1 — Fatia vertical Android:** câmera → OCR → votação → histórico, APK de teste no CI *(detector de placa segue como spike)*
+- [x] **Fase 2 — Listas, alertas locais, fila offline e exportação**
+- [x] **Fase 3 — Provedores BYOK + demo rotulado + teto de custo**
+- [x] **Fase 4 — Studio base:** motor de cena (zonas/linhas), tráfego, velocidade estimada, Docker
+- [x] **Fase 5 — Módulos de ocupação:** vagas, mesas, filas, fluxo/heatmap e vigilância inteligente *(validação com câmera real pendente)*
 - [ ] **Fase 6 — Benchmark público, acessibilidade, PT/EN, release e divulgação**
 
 Critérios de aceite de cada fase em [`ROADMAP.md`](ROADMAP.md) e backlog em

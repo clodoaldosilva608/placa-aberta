@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionFlow Studio</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header>
+  <h1>VisionFlow Studio</h1>
+  <span id="simulated-badge" class="badge hidden">SIMULADO</span>
+  <span class="muted">Painel funcional — design fino depois (Google Stitch)</span>
+</header>
+
+<section class="toolbar">
+  <label>Cena <select id="scene-select"></select></label>
+  <button id="refresh">Atualizar</button>
+  <button id="run-demo">Rodar demonstração SIMULADA</button>
+  <label><input type="checkbox" id="poll" checked> atualizar a cada 3s</label>
+  <span id="status" class="muted"></span>
+</section>
+
+<main>
+  <section class="card"><h2>Vagas</h2><div id="parking" class="grid"></div></section>
+  <section class="card"><h2>Mesas</h2><div id="tables" class="grid"></div></section>
+  <section class="card"><h2>Filas</h2><div id="queues"></div></section>
+  <section class="card"><h2>Fluxo e velocidade estimada</h2>
+    <div id="lines"></div><div id="speed"></div>
+    <p class="muted" id="speed-disclaimer"></p></section>
+  <section class="card"><h2>Alertas</h2><ul id="alerts" class="events"></ul></section>
+  <section class="card"><h2>Eventos recentes</h2><ul id="events" class="events"></ul></section>
+  <section class="card wide"><h2>Editor de cena (JSON)</h2>
+    <p class="muted">Zonas, linhas, módulos e calibração. Salvar reinicia o estado da cena.</p>
+    <textarea id="scene-json" rows="16" spellcheck="false"></textarea>
+    <div><button id="save-scene">Salvar cena</button>
+    <button id="new-scene">Nova cena a partir do JSON</button></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
