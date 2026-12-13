@@ -16,11 +16,18 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -86,14 +93,26 @@ fun CameraScreen(
                     }
                 }
             }
+            // Moldura de enquadramento da placa (guia visual do modo real).
+            Box(
+                Modifier
+                    .align(Alignment.Center)
+                    .fillMaxWidth(0.82f)
+                    .height(110.dp)
+                    .border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(12.dp))
+            )
             Hud(lastVote, Modifier.align(Alignment.TopStart))
         }
-        Column(Modifier.padding(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
             Text(
-                "Detector de veículo/placa ainda em spike: o OCR lê o quadro " +
-                    "inteiro; só placa confirmada pela votação entra no histórico."
+                "Enquadre a placa na moldura. Só placa confirmada pela " +
+                    "votação entra no histórico.",
+                Modifier.weight(1f),
             )
-            Button(onClick = onDemo) { Text("Modo demo (SIMULADO)") }
+            TextButton(onClick = onDemo) { Text("Demo (SIMULADO)") }
         }
     }
 }
@@ -110,9 +129,11 @@ private fun Hud(lastVote: VoteResult?, modifier: Modifier = Modifier) {
     Text(
         text = text,
         color = Color.White,
+        maxLines = 2,
         modifier = modifier
             .padding(12.dp)
-            .background(Color.Black.copy(alpha = 0.55f))
+            .fillMaxWidth(0.68f)
+            .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp, vertical = 6.dp),
     )
 }
@@ -189,12 +210,12 @@ private fun CameraPreview(onReadings: (List<RawReading>, String) -> Unit) {
             },
         )
         Text(
-            text = "FPS análise: %.1f".format(fps),
+            text = "%.0f FPS".format(fps),
             color = Color.White,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(12.dp)
-                .background(Color.Black.copy(alpha = 0.55f))
+                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
                 .padding(horizontal = 10.dp, vertical = 6.dp),
         )
     }
