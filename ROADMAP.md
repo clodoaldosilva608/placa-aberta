@@ -1,0 +1,51 @@
+# Roadmap
+
+Cada fase só é declarada concluída com: testes verdes, CI verde, evidência
+em aparelho ou ambiente real, documentação atualizada e limitações
+declaradas. Funcionalidade simulada nunca é apresentada como real.
+
+## Fase 0 — Fundação e auditoria ✅
+
+- [x] Nome de trabalho e posicionamento (marca definitiva pendente de busca no INPI)
+- [x] Arquitetura, contratos iniciais e ADRs 0001–0005
+- [x] Auditoria de licenças de modelos, datasets e bibliotecas
+- [x] Privacidade/LGPD e modelo de ameaças
+- [x] Backlog, critérios de aceite e plano de benchmark
+- [x] Repositório público, CI de documentação, proteções e arquivos de comunidade
+
+## Fase 1 — Fatia vertical Android
+
+Câmera → detecção de veículo/placa → OCR → votação temporal → histórico
+local. APK de teste gerado no CI e testado em aparelho real.
+
+Aceite: leitura confirmada só com votação; HUD com FPS real; histórico
+persiste e pode ser apagado; benchmark inicial publicado com método e
+limitações; nenhum peso sem registro em `models/REGISTRY.md`.
+
+**Portão de entrada:** resolver o detector de placa com licença
+redistribuível (ver auditoria) — treinar com dados próprios/sintéticos ou
+adotar modelo auditado. Sem isso, a fase não começa.
+
+## Fase 2 — Listas, alertas, fila offline, exportação
+
+Listas do usuário (permitidos/atenção/frota), alerta local sem internet,
+fila offline com deduplicação, exportação CSV/JSON.
+
+## Fase 3 — Provedores BYOK
+
+Interface `VehicleLookupProvider` com implementações `local`, `demo`
+(rotulado SIMULADO) e `byok` (chave no cofre do aparelho, guia com link
+oficial, teste de conexão, teto de custo por sessão/dia, confirmação antes
+de gastar saldo).
+
+## Fase 4 — Studio câmera fixa
+
+FastAPI + supervision + RF-DETR (tamanhos Apache-2.0), entrada por arquivo
+ou RTSP do usuário, calibração de zona, contagem, permanência, velocidade
+estimada com margem e aviso de não aferição, painel React, Docker Compose.
+
+## Fase 5 — Benchmark, release e divulgação
+
+Benchmark público reproduzível, acessibilidade, i18n PT/EN, release
+assinada, README com demonstração real e kit de divulgação. iOS é fase
+posterior (exige macOS/Xcode).

@@ -1,0 +1,35 @@
+# segredos e ambiente
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+key.properties
+
+# modelos e dados (nunca no Git; ver models/REGISTRY.md)
+*.onnx
+*.pt
+*.pth
+*.tflite
+*.weights
+datasets/raw/
+models/weights/
+
+# build
+build/
+dist/
+target/
+.gradle/
+__pycache__/
+node_modules/
+.venv/
+
+# mídia capturada de terceiros
+captures/
+*.mp4
+*.mov
+
+# sistema/editor
+.DS_Store
+.idea/
+.vscode/

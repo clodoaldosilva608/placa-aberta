@@ -1,0 +1,15 @@
+name: Proposta
+description: Ideia ou melhoria alinhada ao posicionamento do projeto
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema e proposta
+    validations:
+      required: true
+  - type: textarea
+    id: licenca-privacidade
+    attributes:
+      label: Licença e privacidade
+      description: Envolve modelo, dataset ou dado pessoal? Qual a procedência e o impacto?

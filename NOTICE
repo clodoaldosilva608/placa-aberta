@@ -1,0 +1,17 @@
+PlacaAberta
+Copyright 2026 Clodoaldo Silva and contributors
+
+Licensed under the Apache License, Version 2.0.
+
+Third-party components planned or referenced by this project keep their own
+licenses. The authoritative, dated audit is docs/auditoria-licencas.md and
+the model registry is models/REGISTRY.md. In particular:
+
+- roboflow/supervision — MIT License
+- RF-DETR (core sizes Nano to Large) — Apache License 2.0
+- PaddleOCR / PP-OCR models — Apache License 2.0
+- ONNX Runtime — MIT License
+- ByteTrack — MIT License
+
+No third-party model weights or datasets are redistributed in this
+repository at Phase 0.

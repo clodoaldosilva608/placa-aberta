@@ -1,0 +1,17 @@
+name: Bug
+description: Algo não funciona como documentado
+labels: [bug]
+body:
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: Aparelho, versão do Android ou do Studio, commit/versão. Não poste placas ou dados de terceiros.
+    validations:
+      required: true
