@@ -108,7 +108,7 @@ class PlateVoter(
     private class TrackVotes {
         // placa -> [votos, soma de confiança]
         val tally = mutableMapOf<String, DoubleArray>()
-        var confirmedPlate: String? = null
+        val confirmedPlates = mutableSetOf<String>()
         var lastSeen: Double = 0.0
     }
 
@@ -142,12 +142,24 @@ class PlateVoter(
             }
         }
 
-        val confirmed = leaderPlate != null &&
-            leaderVotes >= minVotes && leaderMean >= minMeanConfidence
+        // Confirma a placa observada agora pelos votos dela: no para-brisa
+        // vários veículos passam pelo mesmo track de sessão e cada placa
+        // confirma uma vez, sem a primeira bloquear as seguintes.
+        var confirmed = false
         var newly = false
-        if (confirmed && track.confirmedPlate != leaderPlate) {
-            track.confirmedPlate = leaderPlate
-            newly = true
+        if (candidate != null) {
+            val entry = track.tally[candidate.plate]
+            if (entry != null) {
+                val cVotes = entry[0].toInt()
+                val cMean = if (entry[0] > 0) entry[1] / entry[0] else 0.0
+                if (cVotes >= minVotes && cMean >= minMeanConfidence) {
+                    leaderPlate = candidate.plate
+                    leaderVotes = cVotes
+                    leaderMean = cMean
+                    confirmed = true
+                    if (track.confirmedPlates.add(candidate.plate)) newly = true
+                }
+            }
         }
         return VoteResult(
             status = if (confirmed) VoteStatus.CONFIRMED else VoteStatus.UNCERTAIN,

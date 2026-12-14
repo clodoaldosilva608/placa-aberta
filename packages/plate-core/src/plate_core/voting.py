@@ -35,7 +35,7 @@ class VoteResult:
 class _TrackVotes:
     # placa -> [votos, soma de confiança]
     tally: dict[str, list[float]] = field(default_factory=dict)
-    confirmed_plate: str | None = None
+    confirmed_plates: set[str] = field(default_factory=set)
     last_seen: float = 0.0
 
 
@@ -72,16 +72,21 @@ class PlateVoter:
             entry[0] += 1
             entry[1] += candidate.confidence
 
+        # Confirma a placa observada agora pelos votos dela: no para-brisa
+        # vários veículos passam pelo mesmo track de sessão e cada placa
+        # confirma uma vez, sem a primeira bloquear as seguintes.
         plate, votes, mean = self._leader(track)
-        confirmed = (
-            plate is not None
-            and votes >= self.min_votes
-            and mean >= self.min_mean_confidence
-        )
+        confirmed = False
         newly = False
-        if confirmed and track.confirmed_plate != plate:
-            track.confirmed_plate = plate
-            newly = True
+        if candidate is not None:
+            c_votes, c_sum = track.tally[candidate.plate]
+            c_mean = c_sum / c_votes if c_votes else 0.0
+            if c_votes >= self.min_votes and c_mean >= self.min_mean_confidence:
+                plate, votes, mean = candidate.plate, int(c_votes), c_mean
+                confirmed = True
+                if candidate.plate not in track.confirmed_plates:
+                    track.confirmed_plates.add(candidate.plate)
+                    newly = True
         return VoteResult(
             status=VoteStatus.CONFIRMED if confirmed else VoteStatus.UNCERTAIN,
             track_id=track_id,
