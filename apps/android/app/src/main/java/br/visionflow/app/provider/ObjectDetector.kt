@@ -64,7 +64,8 @@ class ObjectDetector(context: Context) {
         for (i in 0 until count[0].toInt().coerceAtMost(10)) {
             val score = scores[0][i]
             if (score < minScore) continue
-            val label = labels.getOrNull(classes[0][i].toInt()) ?: continue
+            // Saída COCO é 0-based; labelmap começa com o fundo (???), logo +1.
+            val label = labels.getOrNull(classes[0][i].toInt() + 1) ?: continue
             if (label == "???") continue
             val b = boxes[0][i] // top, left, bottom, right
             out += DetectedObject(

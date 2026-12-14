@@ -108,4 +108,15 @@ class PlateCoreTest {
         assertEquals(VoteStatus.UNCERTAIN, r.status)
         assertEquals(1, r.votes)
     }
+
+    @Test fun secondPlateConfirmsAfterFirstSameTrack() {
+        val voter = PlateVoter(minVotes = 3, minMeanConfidence = 0.6)
+        var r1 = voter.observe(1, "EIR9A07", 0.75, 0.0)
+        repeat(2) { r1 = voter.observe(1, "EIR9A07", 0.75, 0.1) }
+        assertEquals(true, r1.newlyConfirmed)
+        var r2 = voter.observe(1, "ABC1D23", 0.75, 0.2)
+        repeat(2) { r2 = voter.observe(1, "ABC1D23", 0.75, 0.3) }
+        assertEquals("ABC1D23", r2.plate)
+        assertEquals(true, r2.newlyConfirmed)
+    }
 }

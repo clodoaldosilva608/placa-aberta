@@ -103,3 +103,15 @@ class VotingTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMultiplasPlacasMesmoTrack(unittest.TestCase):
+    def test_segunda_placa_confirma_apos_primeira(self):
+        v = PlateVoter(min_votes=3, min_mean_confidence=0.60)
+        for _ in range(3):
+            r1 = v.observe(1, "EIR9A07", 0.75)
+        self.assertTrue(r1.newly_confirmed)
+        for _ in range(3):
+            r2 = v.observe(1, "ABC1D23", 0.75)
+        self.assertEqual(r2.plate, "ABC1D23")
+        self.assertTrue(r2.newly_confirmed)
